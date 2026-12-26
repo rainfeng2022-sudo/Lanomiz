@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>LANOMIZ 运营看板</title>
+<style>
+:root{
+  --bg:#FAF8F6;--card:#FFF;--bdr:#EDE8E3;
+  --t1:#1C1A18;--t2:#6B6560;--t3:#9E9890;
+  --ac:#C4536A;--acl:rgba(196,83,106,.08);
+  --c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a;--c4:#eda100;--c5:#e87ba4;--c6:#4a3aa7;--c7:#e34948;--c8:#008300;
+  --good:#1baf7a;--warn:#eda100;--bad:#e34948;--div:#E8E3DE;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1C1A18;--card:#282422;--bdr:#3A3632;
+  --t1:#F5F0EB;--t2:#B0A99F;--t3:#7A746E;
+  --ac:#E0758B;--acl:rgba(224,117,139,.12);
+  --c1:#3987e5;--c2:#d95926;--c3:#199e70;--c4:#c98500;--c5:#d55181;--c6:#9085e9;--c7:#e66767;--c8:#008300;
+  --div:#3A3632;
+}}
+:root[data-theme="dark"]{
+  --bg:#1C1A18;--card:#282422;--bdr:#3A3632;
+  --t1:#F5F0EB;--t2:#B0A99F;--t3:#7A746E;
+  --ac:#E0758B;--acl:rgba(224,117,139,.12);
+  --c1:#3987e5;--c2:#d95926;--c3:#199e70;--c4:#c98500;--c5:#d55181;--c6:#9085e9;--c7:#e66767;--c8:#008300;
+  --div:#3A3632;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+
+#login{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px}
+.lbox{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:40px 32px;width:100%;max-width:320px;text-align:center}
+.lbox h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.lbox .sub{font-size:13px;color:var(--t2);margin-bottom:20px}
+.lbox input{width:100%;padding:12px 16px;border:1px solid var(--bdr);border-radius:8px;font-size:15px;background:var(--bg);color:var(--t1);outline:none;-webkit-appearance:none}
+.lbox input:focus{border-color:var(--ac)}
+.lbox button{width:100%;margin-top:12px;padding:12px;border:none;border-radius:8px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.lbox .err{color:var(--bad);font-size:13px;margin-top:8px;display:none}
+
+#dash{display:none}
+.page{max-width:1100px;margin:0 auto;padding:24px 14px 60px}
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.hdr h1{font-size:20px;font-weight:700}
+.date-pick{display:flex;align-items:center;gap:8px}
+.date-pick select{padding:8px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:14px;font-weight:600;background:var(--card);color:var(--t1);cursor:pointer;outline:none}
+.date-pick .upd{font-size:11px;color:var(--t3)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.kpi .d{font-size:10px;color:var(--t2);margin-top:1px}
+.kpi .up{color:var(--good)}
+.kpi .dn{color:var(--bad)}
+
+.sec{margin-top:22px}
+.sec-t{font-size:13px;font-weight:600;color:var(--t2);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--div)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cc{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:14px}
+.cc h3{font-size:12px;font-weight:600;margin-bottom:8px}
+.cc canvas{width:100%!important;height:200px!important}
+.cc.full{grid-column:span 2}
+
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.li{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2)}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.hb{margin:3px 0}
+.hb-l{font-size:11px;color:var(--t2);margin-bottom:1px;display:flex;justify-content:space-between}
+.hb-t{height:16px;background:var(--div);border-radius:3px;overflow:hidden}
+.hb-f{height:100%;border-radius:3px;min-width:2px}
+
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.pc{background:var(--acl);border-radius:8px;padding:10px 12px}
+.pc .nm{font-size:13px;font-weight:600}
+.pc .inf{font-size:11px;color:var(--t2);margin-top:3px}
+
+@media(max-width:640px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(5){grid-column:span 2}
+  .g2{grid-template-columns:1fr}
+  .cc.full{grid-column:span 1}
+  .page{padding:16px 10px 60px}
+  .hdr h1{font-size:17px}
+  .kpi .v{font-size:18px}
+  .hdr{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <h2>LANOMIZ</h2>
+    <div class="sub">店铺运营看板</div>
+    <input type="password" id="pwd" placeholder="请输入密码" autocomplete="off">
+    <button onclick="go()">进入</button>
+    <div class="err" id="err">密码错误</div>
+  </div>
+</div>
+
+<div id="dash">
+  <div class="page">
+    <div class="hdr">
+      <h1>LANOMIZ 运营看板</h1>
+      <div class="date-pick">
+        <select id="daysel" onchange="switchDay(this.value)"></select>
+        <div class="upd">更新 2026-12-26 06:58 (墨西哥时间)</div>
+      </div>
+    </div>
+    <div class="kpi-row" id="kpi"></div>
+
+    <div class="sec">
+      <div class="sec-t">14天趋势</div>
+      <div class="cc full"><div class="leg" style="margin-bottom:6px"><div class="li"><div class="ld" style="background:rgba(42,120,214,0.5)"></div>订单量</div><div class="li"><div class="ld" style="background:#C4536A"></div>销售额</div></div><canvas id="trendC" style="width:100%;height:220px"></canvas></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t" id="dayTitle">当日订单分析</div>
+      <div class="g2">
+        <div class="cc"><h3>订单状态</h3><canvas id="pie1" height="200"></canvas><div class="leg" id="leg1"></div></div>
+        <div class="cc"><h3>支付方式</h3><canvas id="pie2" height="200"></canvas><div class="leg" id="leg2"></div></div>
+        <div class="cc"><h3>尺码分布</h3><canvas id="pie3" height="200"></canvas><div class="leg" id="leg3"></div></div>
+        <div class="cc"><h3>颜色分布</h3><canvas id="pie4" height="200"></canvas><div class="leg" id="leg4"></div></div>
+        <div class="cc"><h3>下单时段</h3><canvas id="hourC" style="width:100%;height:200px"></canvas></div>
+        <div class="cc"><h3>地区 Top 10</h3><div id="regionB"></div></div>
+        <div class="cc full"><h3>热卖商品</h3><div id="prodB"></div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">样品申请（全量）</div>
+      <div class="g2">
+        <div class="cc"><h3>样品状态</h3><canvas id="pie5" height="200"></canvas><div class="leg" id="leg5"></div></div>
+        <div class="cc"><h3>合作机构</h3><div class="pl" id="partL"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PH="4680345f75393dc022bbae65d2b05307ac7eed59188a4a7530bbd1e5732a9de9";
+async function sha256(s){const d=new TextEncoder().encode(s);const h=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function go(){
+  if(await sha256(document.getElementById('pwd').value)===PH){
+    document.getElementById('login').style.display='none';
+    document.getElementById('dash').style.display='block';
+    try{sessionStorage.setItem('a','1')}catch(e){}
+    requestAnimationFrame(()=>requestAnimationFrame(init));
+  }else document.getElementById('err').style.display='block';
+}
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+try{if(sessionStorage.getItem('a')==='1'){document.getElementById('login').style.display='none';document.getElementById('dash').style.display='block';if(document.readyState!=='loading')requestAnimationFrame(()=>requestAnimationFrame(init));else window.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>requestAnimationFrame(init)))}}catch(e){}
+
+const D={"days": {"2026-12-13": {"total": 73, "valid": 38, "cancelled": 18, "revenue": 8997.65, "items": 66, "sample_orders": 17, "avg_order": 236.78, "cod_rate": 0.0, "status": {"已取消": 18, "已送达": 55}, "payment": {"Credit/debit card": 19, "Cash": 1, "Apple Pay": 1, "Mercado Pago": 5, "PayLater": 4, "CCI": 3, "SPEI": 3, "Cash + TikTok Shop Balance": 1, "PayPal": 1}, "products": [["LANOMIZ Sujetador para mujer con ac…", 66]], "sizes": {"2XL": 17, "3XL": 18, "4XL": 7, "XL": 14, "L": 4, "M": 6}, "colors": [["Negro", 15], ["Rosa nude", 13], ["Nude", 10], ["Rosa empolvado", 8], ["Rosa leopardo", 7], ["Café", 5], ["Blanco crema", 4], ["Canela", 2], ["Piel oscura leopardo", 1], ["Piel clara leopardo", 1]], "regions": [["新莱昂", 5], ["墨西哥城", 4], ["塔毛利帕斯", 4], ["哈利斯科", 3], ["索诺拉", 3], ["韦拉克鲁斯", 2], ["墨西哥州", 2], ["纳亚里特", 2], ["塔巴斯科", 2], ["下加州", 2]], "providers": [["J&T MX", 38]], "hours": {"0": 1, "7": 3, "9": 1, "10": 2, "11": 1, "13": 2, "15": 2, "16": 2, "17": 2, "19": 1, "20": 7, "21": 4, "22": 2, "23": 8}}, "2026-12-14": {"total": 96, "valid": 59, "cancelled": 10, "revenue": 14098.0, "items": 102, "sample_orders": 27, "avg_order": 238.95, "cod_rate": 0.0, "status": {"已取消": 10, "已送达": 86}, "payment": {"Mercado Pago": 17, "Credit/debit card": 25, "SPEI": 2, "PayLater": 4, "CCI": 5, "Apple Pay": 3, "Cash": 3}, "products": [["LANOMIZ Sujetador para mujer con ac…", 102]], "sizes": {"M": 4, "2XL": 12, "3XL": 32, "L": 31, "4XL": 9, "XL": 14}, "colors": [["Negro", 31], ["Nude", 17], ["Canela", 13], ["Rosa empolvado", 11], ["Blanco crema", 9], ["Rosa nude", 8], ["Rosa leopardo", 5], ["Café", 4], ["Piel oscura leopardo", 2], ["Piel clara leopardo", 2]], "regions": [["墨西哥州", 8], ["瓜纳华托", 6], ["韦拉克鲁斯", 5], ["奇瓦瓦", 4], ["墨西哥城", 4], ["新莱昂", 4], ["索诺拉", 3], ["圣路易斯", 2], ["萨卡特卡斯", 2], ["杜兰戈", 2]], "providers": [["J&T MX", 59]], "hours": {"0": 8, "2": 2, "6": 1, "7": 2, "8": 2, "9": 4, "10": 2, "11": 4, "12": 3, "13": 2, "14": 1, "15": 4, "16": 5, "18": 4, "19": 1, "20": 6, "21": 2, "22": 3, "23": 3}}, "2026-12-15": {"total": 89, "valid": 40, "cancelled": 10, "revenue": 11269.15, "items": 86, "sample_orders": 39, "avg_order": 281.73, "cod_rate": 0.0, "status": {"已送达": 79, "已取消": 10}, "payment": {"Credit/debit card": 17, "SPEI": 3, "Cash": 8, "PayPal": 1, "Mercado Pago": 6, "CCI": 3, "Apple Pay": 2}, "products": [["LANOMIZ Sujetador para mujer con ac…", 86]], "sizes": {"M": 12, "L": 8, "XL": 27, "2XL": 15, "3XL": 24}, "colors": [["Negro", 26], ["Nude", 17], ["Piel oscura leopardo", 10], ["Blanco crema", 9], ["Rosa empolvado", 8], ["Rosa nude", 8], ["Piel clara leopardo", 4], ["Rosa leopardo", 2], ["Café", 1], ["Canela", 1]], "regions": [["哈利斯科", 4], ["新莱昂", 4], ["墨西哥城", 4], ["瓜纳华托", 3], ["索诺拉", 3], ["墨西哥州", 3], ["米却肯", 3], ["锡那罗亚", 2], ["塔巴斯科", 2], ["奇瓦瓦", 2]], "providers": [["J&T MX", 40]], "hours": {"0": 3, "3": 1, "8": 1, "9": 1, "10": 1, "12": 2, "13": 6, "14": 2, "15": 3, "16": 2, "18": 2, "19": 3, "20": 3, "21": 5, "22": 4, "23": 1}}, "2026-12-16": {"total": 85, "valid": 31, "cancelled": 7, "revenue": 7522.38, "items": 58, "sample_orders": 47, "avg_order": 242.66, "cod_rate": 0.0, "status": {"已送达": 78, "已取消": 7}, "payment": {"Credit/debit card": 14, "SPEI": 1, "Mercado Pago": 6, "CCI": 3, "PayLater": 4, "Apple Pay": 1, "Cash": 2}, "products": [["LANOMIZ Sujetador para mujer con ac…", 58]], "sizes": {"3XL": 11, "2XL": 27, "M": 3, "XL": 4, "L": 10, "4XL": 3}, "colors": [["Negro", 14], ["Rosa empolvado", 13], ["Nude", 11], ["Rosa nude", 9], ["Rosa leopardo", 4], ["Blanco crema", 4], ["Canela", 2], ["Piel oscura leopardo", 1]], "regions": [["科阿韦拉", 4], ["索诺拉", 3], ["锡那罗亚", 2], ["普埃布拉", 2], ["墨西哥城", 2], ["阿瓜斯", 2], ["韦拉克鲁斯", 2], ["墨西哥州", 2], ["科利马", 2], ["下加州", 2]], "providers": [["J&T MX", 31]], "hours": {"2": 1, "3": 1, "5": 2, "7": 1, "8": 1, "9": 1, "10": 1, "11": 1, "12": 3, "13": 1, "14": 2, "15": 1, "17": 2, "18": 1, "19": 2, "20": 3, "21": 5, "23": 2}}, "2026-12-17": {"total": 107, "valid": 61, "cancelled": 11, "revenue": 15933.28, "items": 123, "sample_orders": 35, "avg_order": 261.2, "cod_rate": 0.0, "status": {"已送达": 90, "运输中": 6, "已取消": 11}, "payment": {"Mercado Pago": 12, "PayPal": 1, "CCI": 8, "Credit/debit card": 32, "Apple Pay": 1, "PayLater": 4, "Cash": 3}, "products": [["LANOMIZ Sujetador para mujer con ac…", 123]], "sizes": {"4XL": 1, "M": 7, "2XL": 22, "L": 17, "XL": 44, "3XL": 32}, "colors": [["Negro", 46], ["Nude", 19], ["Rosa empolvado", 16], ["Canela", 10], ["Café", 8], ["Rosa nude", 8], ["Rosa leopardo", 7], ["Piel oscura leopardo", 4], ["Blanco crema", 3], ["Piel clara leopardo", 2]], "regions": [["墨西哥州", 10], ["哈利斯科", 8], ["墨西哥城", 6], ["纳亚里特", 6], ["格雷罗", 4], ["奇瓦瓦", 3], ["瓜纳华托", 3], ["韦拉克鲁斯", 3], ["普埃布拉", 2], ["下加州", 2]], "providers": [["J&T MX", 61]], "hours": {"2": 1, "5": 1, "6": 2, "7": 3, "8": 1, "9": 5, "10": 4, "11": 2, "12": 2, "13": 4, "14": 3, "15": 5, "16": 2, "17": 1, "18": 4, "19": 2, "20": 6, "21": 7, "22": 4, "23": 2}}, "2026-12-18": {"total": 80, "valid": 34, "cancelled": 11, "revenue": 9010.32, "items": 70, "sample_orders": 35, "avg_order": 265.01, "cod_rate": 0.0, "status": {"已送达": 61, "已取消": 11, "运输中": 8}, "payment": {"CCI": 5, "Credit/debit card": 16, "Cash": 3, "Apple Pay": 1, "PayLater": 3, "Mercado Pago": 6}, "products": [["LANOMIZ Sujetador para mujer con ac…", 70]], "sizes": {"XL": 12, "2XL": 21, "3XL": 19, "M": 6, "L": 12}, "colors": [["Negro", 27], ["Nude", 12], ["Rosa nude", 9], ["Blanco crema", 8], ["Rosa empolvado", 7], ["Canela", 3], ["Café", 2], ["Piel clara leopardo", 1], ["Piel oscura leopardo", 1]], "regions": [["墨西哥州", 7], ["墨西哥城", 3], ["新莱昂", 3], ["格雷罗", 3], ["韦拉克鲁斯", 3], ["普埃布拉", 2], ["锡那罗亚", 2], ["科阿韦拉", 2], ["瓦哈卡", 1], ["哈利斯科", 1]], "providers": [["J&T MX", 34]], "hours": {"0": 4, "1": 1, "8": 3, "9": 3, "10": 1, "11": 4, "13": 1, "14": 1, "16": 1, "18": 2, "19": 3, "20": 5, "21": 1, "22": 2, "23": 2}}, "2026-12-19": {"total": 24, "valid": 16, "cancelled": 4, "revenue": 5121.8, "items": 33, "sample_orders": 4, "avg_order": 320.11, "cod_rate": 0.0, "status": {"已送达": 7, "运输中": 13, "已取消": 4}, "payment": {"Credit/debit card": 10, "SPEI": 3, "PayLater": 1, "Mercado Pago": 2}, "products": [["LANOMIZ Sujetador para mujer con ac…", 33]], "sizes": {"XL": 7, "L": 2, "3XL": 20, "M": 1, "2XL": 3}, "colors": [["Negro", 12], ["Nude", 6], ["Rosa nude", 5], ["Rosa empolvado", 3], ["Piel oscura leopardo", 3], ["Canela", 2], ["Piel clara leopardo", 1], ["Rosa leopardo", 1]], "regions": [["下加州", 2], ["科阿韦拉", 2], ["科利马", 2], ["纳亚里特", 1], ["恰帕斯", 1], ["奇瓦瓦", 1], ["南下加州", 1], ["墨西哥城", 1], ["米却肯", 1], ["新莱昂", 1]], "providers": [["J&T MX", 16]], "hours": {"0": 2, "1": 1, "6": 1, "8": 1, "10": 1, "14": 1, "15": 1, "19": 2, "20": 2, "21": 2, "22": 1, "23": 1}}, "2026-12-20": {"total": 43, "valid": 19, "cancelled": 3, "revenue": 5440.6, "items": 30, "sample_orders": 21, "avg_order": 286.35, "cod_rate": 0.0, "status": {"已送达": 20, "运输中": 20, "已取消": 3}, "payment": {"PayLater": 2, "Credit/debit card": 6, "Cash": 2, "CCI": 4, "SPEI": 2, "Mercado Pago": 3}, "products": [["LANOMIZ Sujetador para mujer con ac…", 30]], "sizes": {"XL": 5, "L": 6, "2XL": 9, "M": 1, "3XL": 9}, "colors": [["Negro", 8], ["Nude", 7], ["Rosa empolvado", 5], ["Rosa leopardo", 3], ["Blanco crema", 3], ["Rosa nude", 2], ["Café", 1], ["Canela", 1]], "regions": [["锡那罗亚", 2], ["韦拉克鲁斯", 2], ["索诺拉", 2], ["尤卡坦", 2], ["墨西哥州", 1], ["哈利斯科", 1], ["下加州", 1], ["圣路易斯", 1], ["墨西哥城", 1], ["新莱昂", 1]], "providers": [["J&T MX", 19]], "hours": {"0": 1, "1": 2, "4": 1, "8": 2, "11": 1, "12": 1, "14": 1, "15": 2, "16": 1, "17": 1, "18": 2, "21": 1, "22": 1, "23": 2}}, "2026-12-21": {"total": 20, "valid": 3, "cancelled": 2, "revenue": 875.6, "items": 5, "sample_orders": 15, "avg_order": 291.87, "cod_rate": 0.0, "status": {"运输中": 16, "已取消": 2, "已送达": 2}, "payment": {"CCI": 2, "Mercado Pago": 1}, "products": [["LANOMIZ Sujetador para mujer con ac…", 4], ["LANOMIZ Sujetador para mujer con al…", 1]], "sizes": {"2XL": 3, "3XL": 1, "M": 1}, "colors": [["Nude", 3], ["Negro", 1], ["Rosa empolvado", 1]], "regions": [["锡那罗亚", 2], ["奇瓦瓦", 1]], "providers": [["J&T MX", 3]], "hours": {"0": 1, "1": 1, "23": 1}}, "2026-12-22": {"total": 44, "valid": 7, "cancelled": 2, "revenue": 1929.22, "items": 11, "sample_orders": 35, "avg_order": 275.6, "cod_rate": 0.0, "status": {"已送达": 10, "运输中": 32, "已取消": 2}, "payment": {"Credit/debit card": 3, "SPEI": 1, "Mercado Pago": 2, "PayLater": 1}, "products": [["LANOMIZ Sujetador para mujer con al…", 11]], "sizes": {"2XL": 6, "XL": 5}, "colors": [["Negro", 6], ["Piel clara leopardo", 2], ["Rosa leopardo", 1], ["Rosa nude", 1], ["Piel oscura leopardo", 1]], "regions": [["墨西哥州", 3], ["阿瓜斯", 1], ["索诺拉", 1], ["哈利斯科", 1], ["萨卡特卡斯", 1]], "providers": [["J&T MX", 7]], "hours": {"0": 1, "8": 1, "9": 1, "11": 1, "12": 2, "17": 1}}, "2026-12-23": {"total": 56, "valid": 16, "cancelled": 6, "revenue": 5402.14, "items": 33, "sample_orders": 34, "avg_order": 337.63, "cod_rate": 0.0, "status": {"运输中": 4, "已取消": 6, "待揽收": 45, "待付款": 1}, "payment": {"Credit/debit card": 7, "Mercado Pago": 3, "PayPal": 2, "TikTok Shop Balance + SPEI": 1, "Apple Pay": 1, "Cash": 1, "PayLater": 1}, "products": [["LANOMIZ Sujetador para mujer con al…", 33]], "sizes": {"L": 8, "2XL": 7, "XL": 4, "3XL": 7, "M": 7}, "colors": [["Rosa empolvado", 12], ["Negro", 8], ["Rosa nude", 6], ["Nude", 4], ["Piel clara leopardo", 2], ["Canela", 1]], "regions": [["墨西哥州", 3], ["米却肯", 2], ["下加州", 2], ["南下加州", 1], ["墨西哥城", 1], ["瓜纳华托", 1], ["新莱昂", 1], ["锡那罗亚", 1], ["索诺拉", 1], ["哈利斯科", 1]], "providers": [["J&T MX", 15], ["未分配", 1]], "hours": {"0": 1, "2": 3, "7": 1, "8": 1, "12": 1, "13": 2, "15": 2, "18": 1, "20": 3, "21": 1}}, "2026-12-24": {"total": 43, "valid": 13, "cancelled": 1, "revenue": 3580.14, "items": 20, "sample_orders": 29, "avg_order": 275.4, "cod_rate": 0.0, "status": {"待揽收": 41, "已取消": 1, "待付款": 1}, "payment": {"PayLater": 1, "CCI": 2, "Mercado Pago": 4, "Apple Pay": 1, "Credit/debit card": 4, "SPEI": 1}, "products": [["LANOMIZ Sujetador para mujer con al…", 20]], "sizes": {"3XL": 7, "2XL": 4, "M": 3, "XL": 5, "L": 1}, "colors": [["Negro", 7], ["Rosa empolvado", 5], ["Rosa leopardo", 3], ["Piel oscura leopardo", 2], ["Blanco crema", 1], ["Nude", 1], ["Rosa nude", 1]], "regions": [["墨西哥州", 3], ["新莱昂", 2], ["韦拉克鲁斯", 1], ["墨西哥城", 1], ["普埃布拉", 1], ["哈利斯科", 1], ["格雷罗", 1], ["坎佩切", 1], ["萨卡特卡斯", 1]], "providers": [["J&T MX", 12], ["未分配", 1]], "hours": {"2": 1, "4": 1, "6": 1, "7": 1, "9": 1, "11": 1, "13": 2, "16": 1, "17": 1, "20": 2, "21": 1}}, "2026-12-25": {"total": 20, "valid": 13, "cancelled": 0, "revenue": 4067.31, "items": 24, "sample_orders": 7, "avg_order": 312.87, "cod_rate": 0.0, "status": {"待揽收": 19, "待付款": 1}, "payment": {"PayPal": 1, "Credit/debit card": 7, "Cash": 1, "PayLater": 1, "CCI": 2, "Apple Pay": 1}, "products": [["LANOMIZ Sujetador para mujer con al…", 24]], "sizes": {"L": 7, "2XL": 9, "3XL": 8}, "colors": [["Negro", 7], ["Nude", 5], ["Rosa empolvado", 4], ["Rosa nude", 3], ["Blanco crema", 2], ["Rosa leopardo", 1], ["Piel clara leopardo", 1], ["Canela", 1]], "regions": [["尤卡坦", 2], ["锡那罗亚", 2], ["哈利斯科", 1], ["韦拉克鲁斯", 1], ["瓜纳华托", 1], ["普埃布拉", 1], ["米却肯", 1], ["克雷塔罗", 1], ["墨西哥城", 1], ["圣路易斯", 1]], "providers": [["J&T MX", 12], ["未分配", 1]], "hours": {"9": 1, "15": 1, "16": 1, "18": 1, "19": 1, "20": 1, "22": 3, "23": 4}}, "2026-12-26": {"total": 1, "valid": 1, "cancelled": 0, "revenue": 199.0, "items": 1, "sample_orders": 0, "avg_order": 199.0, "cod_rate": 0.0, "status": {"待付款": 1}, "payment": {"SPEI": 1}, "products": [["LANOMIZ Sujetador para mujer con al…", 1]], "sizes": {"2XL": 1}, "colors": [["Negro", 1]], "regions": [], "providers": [["未分配", 1]], "hours": {"0": 1}}}, "trend": [{"d": "12-13", "orders": 38, "revenue": 8997.65}, {"d": "12-14", "orders": 59, "revenue": 14098.0}, {"d": "12-15", "orders": 40, "revenue": 11269.15}, {"d": "12-16", "orders": 31, "revenue": 7522.38}, {"d": "12-17", "orders": 61, "revenue": 15933.28}, {"d": "12-18", "orders": 34, "revenue": 9010.32}, {"d": "12-19", "orders": 16, "revenue": 5121.8}, {"d": "12-20", "orders": 19, "revenue": 5440.6}, {"d": "12-21", "orders": 3, "revenue": 875.6}, {"d": "12-22", "orders": 7, "revenue": 1929.22}, {"d": "12-23", "orders": 16, "revenue": 5402.14}, {"d": "12-24", "orders": 13, "revenue": 3580.14}, {"d": "12-25", "orders": 13, "revenue": 4067.31}, {"d": "12-26", "orders": 1, "revenue": 199.0}], "default_day": "2026-12-25", "available_days": ["2026-12-26", "2026-12-25", "2026-12-24", "2026-12-23", "2026-12-22", "2026-12-21", "2026-12-20", "2026-12-19", "2026-12-18", "2026-12-17", "2026-12-16", "2026-12-15", "2026-12-14", "2026-12-13"], "samples": {"total": 9950, "status": {"待审核": 237, "已发货": 129, "撤回取消": 917, "待发布": 155, "已完成": 1802, "拒绝取消": 36, "超时取消": 6522, "UNFULFILL_CANCELLED": 143, "SELLER_NOT_SHIP_CANCELLED": 8, "OPS_CANCELLED": 1}, "partners": [{"name": "Memo Mexico", "apps": 102, "creators": 89}, {"name": "Lucky Focus", "apps": 43, "creators": 41}, {"name": "Passionpeace Media", "apps": 41, "creators": 35}, {"name": "TIKLATAM", "apps": 25, "creators": 25}, {"name": "SEA IDEAL", "apps": 8, "creators": 8}, {"name": "The Brainz MX", "apps": 5, "creators": 5}, {"name": "VIPStreamers GS", "apps": 4, "creators": 4}, {"name": "BXMedia", "apps": 2, "creators": 2}, {"name": "Lefundo Mexico", "apps": 1, "creators": 1}, {"name": "Okigogo Mcn", "apps": 1, "creators": 1}]}};
+const CS=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#4a3aa7','#e34948','#008300','#9085e9','#d55181'];
+const dk=window.matchMedia('(prefers-color-scheme:dark)').matches;
+const surfCol=dk?'#282422':'#FFF';
+const txtCol=dk?'#F5F0EB':'#1C1A18';
+const mutCol=dk?'#7A746E':'#9E9890';
+const gridCol=dk?'#3A3632':'#EDE8E3';
+const acCol=dk?'#E0758B':'#C4536A';
+const barBg=dk?'rgba(57,135,229,0.3)':'rgba(42,120,214,0.2)';
+
+function fmt(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return Math.round(n).toLocaleString()}
+
+function initCanvas(c,fallbackH){
+  const dpr=window.devicePixelRatio||1;
+  const w=c.parentElement.clientWidth||c.clientWidth||300;
+  const h=c.clientHeight||fallbackH||200;
+  c.width=w*dpr;c.height=h*dpr;
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  return{ctx,w,h,dpr};
+}
+
+function pie(cid,lid,obj,colors){
+  const c=document.getElementById(cid);
+  const{ctx,w,h}=initCanvas(c,200);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-16;
+  const ent=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+  const tot=ent.reduce((s,[,v])=>s+v,0);
+  if(!tot){ctx.fillStyle=mutCol;ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('无数据',cx,cy);return}
+  let ang=-Math.PI/2;
+  const sl=[];
+  ent.forEach(([lb,val],i)=>{
+    const sw=val/tot*Math.PI*2,col=colors[i%colors.length];
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,ang,ang+sw);ctx.closePath();
+    ctx.fillStyle=col;ctx.fill();
+    ctx.strokeStyle=surfCol;ctx.lineWidth=2;ctx.stroke();
+    if(val/tot>0.07){
+      const mid=ang+sw/2,lx=cx+Math.cos(mid)*R*.62,ly=cy+Math.sin(mid)*R*.62;
+      ctx.fillStyle=txtCol;ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(Math.round(val/tot*100)+'%',lx,ly);
+    }
+    sl.push({lb,val,col});ang+=sw;
+  });
+  const lg=document.getElementById(lid);
+  if(lg) lg.innerHTML=sl.map(s=>`<div class="li"><div class="ld" style="background:${s.col}"></div>${s.lb} ${s.val}</div>`).join('');
+}
+
+function bars(id,ent,color){
+  const el=document.getElementById(id);
+  const mx=Math.max(...ent.map(e=>e[1]),1);
+  el.innerHTML=ent.map(([l,v])=>{
+    const p=(v/mx*100).toFixed(1);
+    return`<div class="hb"><div class="hb-l"><span>${l}</span><span>${v}</span></div><div class="hb-t"><div class="hb-f" style="width:${p}%;background:${color}"></div></div></div>`;
+  }).join('');
+}
+
+function drawTrend(daily,selDay){
+  const c=document.getElementById('trendC');
+  const{ctx,w,h}=initCanvas(c,200);
+  const pad={t:10,r:56,b:24,l:36};
+  const cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const n=daily.length;
+  const maxO=Math.max(...daily.map(d=>d.orders),1);
+  const maxR=Math.max(...daily.map(d=>d.revenue),1);
+
+  ctx.strokeStyle=gridCol;ctx.lineWidth=1;
+  for(let i=0;i<4;i++){const y=pad.t+ch*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke()}
+
+  const bw=cw/n*.45;
+  daily.forEach((d,i)=>{
+    const x=pad.l+cw*(i+.5)/n;
+    const bh=d.orders/maxO*ch;
+    const isSel=d.d===selDay.slice(5);
+    ctx.fillStyle=isSel?'rgba(196,83,106,0.35)':barBg;
+    ctx.fillRect(x-bw/2,pad.t+ch-bh,bw,bh);
+  });
+
+  ctx.strokeStyle=acCol;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  daily.forEach((d,i)=>{const x=pad.l+cw*(i+.5)/n,y=pad.t+ch-d.revenue/maxR*ch;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+  ctx.stroke();
+
+  ctx.fillStyle=dk?'rgba(224,117,139,.08)':'rgba(196,83,106,.06)';ctx.beginPath();
+  daily.forEach((d,i)=>{const x=pad.l+cw*(i+.5)/n,y=pad.t+ch-d.revenue/maxR*ch;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+  ctx.lineTo(pad.l+cw*(n-.5)/n+cw/n/2,pad.t+ch);ctx.lineTo(pad.l+cw*.5/n,pad.t+ch);ctx.closePath();ctx.fill();
+
+  const last=daily[n-1],lx=pad.l+cw*(n-.5)/n,ly=pad.t+ch-last.revenue/maxR*ch;
+  ctx.fillStyle=surfCol;ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=acCol;ctx.beginPath();ctx.arc(lx,ly,3.5,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle=mutCol;ctx.font='10px sans-serif';ctx.textAlign='center';
+  const spots=[0,Math.round(n/3),Math.round(n*2/3),n-1];spots.forEach(i=>{if(i<n){ctx.fillText(daily[i].d,pad.l+cw*(i+.5)/n,h-4)}});
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<4;i++){ctx.fillText(fmt(maxO*(3-i)/3),pad.l-4,pad.t+ch*i/3)}
+  ctx.textAlign='left';ctx.fillStyle=acCol;
+  for(let i=0;i<4;i++){ctx.fillText('$'+fmt(maxR*(3-i)/3),pad.l+cw+4,pad.t+ch*i/3)}
+}
+
+function drawHours(hours){
+  const c=document.getElementById('hourC');
+  const{ctx,w,h}=initCanvas(c,200);
+  const pad={t:10,r:10,b:24,l:28};
+  const cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const vals=[];for(let i=0;i<24;i++)vals.push(parseInt(hours[i]||0));
+  const mx=Math.max(...vals,1);
+  const bw=cw/24*.7;
+
+  ctx.strokeStyle=gridCol;ctx.lineWidth=1;
+  for(let i=0;i<3;i++){const y=pad.t+ch*i/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke()}
+
+  vals.forEach((v,i)=>{
+    const x=pad.l+cw*(i+.5)/24;
+    const bh=v/mx*ch;
+    ctx.fillStyle=CS[0];
+    ctx.globalAlpha=0.7;
+    ctx.fillRect(x-bw/2,pad.t+ch-bh,bw,bh);
+    ctx.globalAlpha=1;
+  });
+
+  ctx.fillStyle=mutCol;ctx.font='9px sans-serif';ctx.textAlign='center';
+  for(let i=0;i<24;i+=2){ctx.fillText(i+'',pad.l+cw*(i+.5)/24,h-4)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<3;i++){ctx.fillText(fmt(mx*(2-i)/2),pad.l-3,pad.t+ch*i/2)}
+}
+
+let curDay;
+function switchDay(d){
+  curDay=d;
+  renderDay(d);
+}
+
+function renderDay(day){
+  const dd=D.days[day];
+  if(!dd)return;
+
+  document.getElementById('dayTitle').textContent=day+' 订单分析（墨西哥时间）';
+
+  // Find previous day for comparison
+  const idx=D.available_days.indexOf(day);
+  const prevDay=idx<D.available_days.length-1?D.available_days[idx+1]:null;
+  const prev=prevDay?D.days[prevDay]:null;
+
+  function delta(cur,prv){
+    if(!prv||!prv)return'';
+    if(prv===0)return cur>0?' <span class="up">↑</span>':'';
+    const pct=((cur-prv)/prv*100).toFixed(0);
+    return pct>=0?` <span class="up">↑${pct}%</span>`:` <span class="dn">↓${Math.abs(pct)}%</span>`;
+  }
+
+  document.getElementById('kpi').innerHTML=[
+    {l:'订单',v:dd.valid,d:`不含样品 ${dd.sample_orders} / 取消 ${dd.cancelled}`+delta(dd.valid,prev?.valid)},
+    {l:'销售额',v:'MX$'+fmt(dd.revenue),d:'有效订单'+delta(dd.revenue,prev?.revenue)},
+    {l:'商品件数',v:dd.items,d:'有效订单'},
+    {l:'均单价',v:'MX$'+fmt(dd.avg_order),d:''},
+    {l:'货到付款',v:dd.cod_rate+'%',d:`样品单 ${dd.sample_orders}`},
+  ].map(k=>`<div class="kpi"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d">${k.d}</div></div>`).join('');
+
+  setTimeout(()=>{
+    drawTrend(D.trend,day);
+    pie('pie1','leg1',dd.status,CS);
+    pie('pie2','leg2',dd.payment,CS);
+    pie('pie3','leg3',dd.sizes,CS);
+    pie('pie4','leg4',Object.fromEntries(dd.colors),CS);
+    drawHours(dd.hours);
+    bars('regionB',dd.regions,'var(--c1)');
+    bars('prodB',dd.products,'var(--c3)');
+  },100);
+}
+
+function init(){
+  const sel=document.getElementById('daysel');
+  D.available_days.forEach((d,i)=>{
+    const o=document.createElement('option');
+    o.value=d;
+    o.textContent=d+(i===0?' (今天)':i===1?' (昨天)':'');
+    sel.appendChild(o);
+  });
+  sel.value=D.default_day;
+  curDay=D.default_day;
+
+  // Samples (always show full)
+  setTimeout(()=>{
+    pie('pie5','leg5',D.samples.status,CS);
+    document.getElementById('partL').innerHTML=D.samples.partners.map(p=>
+      `<div class="pc"><div class="nm">${p.name}</div><div class="inf">${p.creators}达人 · ${p.apps}次申请</div></div>`
+    ).join('')||'<div style="color:var(--t3)">无机构</div>';
+  },80);
+
+  renderDay(curDay);
+}
+</script>
+</body>
+</html>
